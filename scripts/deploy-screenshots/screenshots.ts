@@ -1,7 +1,7 @@
 // Screenshots of a freshly deployed app, posted to Slack (cm-k8s-cluster spec 017).
 //
 // Run by .github/workflows/deploy-screenshots.yml after an image build on main. For every page it waits until the
-// new build is live, then records each page at 1440 and at 390 with touch emulation and uploads all images as ONE
+// new build is live, then records each page at 1440 (with VIEWPORTS=both also at 390 with touch emulation) and uploads all images as ONE
 // Slack message with repo, commit, commit subject and build link.
 //
 // "Live" is read in one of two ways. A site that serves /version.txt (`<package version>+<commit>` of the build its
@@ -15,7 +15,7 @@
 //
 // Env: PAGES (one URL per line), CONSENT_BUTTON, WAIT_MINUTES, POLL_SECONDS, CHANNEL, SLACK_BOT_TOKEN, REPO, SHA,
 //      COMMIT_SUBJECT, GITHUB_TOKEN (only to look the subject up when COMMIT_SUBJECT is empty), BUILD_URL, OUT_DIR,
-//      VIEWPORTS (`both`, the default, or `desktop`). WAIT_MINUTES=0 records the pages as they are, without a warning.
+//      VIEWPORTS (`desktop`, the default, or `both`). WAIT_MINUTES=0 records the pages as they are, without a warning.
 
 import { chromium, type Browser } from "playwright";
 import { mkdir } from "node:fs/promises";
@@ -26,8 +26,9 @@ const ALL_VIEWPORTS = [
   { width: 1440, height: 900, mobile: false, scale: 1 },
   { width: 390, height: 844, mobile: true, scale: 2 },
 ] as const;
-// Tools behind a login are desktop apps; one image each keeps a message about many of them readable.
-const VIEWPORTS = (process.env.VIEWPORTS ?? "").trim() === "desktop" ? ALL_VIEWPORTS.slice(0, 1) : ALL_VIEWPORTS;
+// One desktop image per page is the default: it shows that the deploy is up, and keeps the message readable.
+// The mobile view is opt-in.
+const VIEWPORTS = (process.env.VIEWPORTS ?? "").trim() === "both" ? ALL_VIEWPORTS : ALL_VIEWPORTS.slice(0, 1);
 // One completeUploadExternal call becomes one message; keep it small enough to stay one readable message.
 const MAX_FILES = 10;
 // A long landing page at full height is a thumbnail nobody can read in Slack (checkmeinebu mobile: 13788 px).

@@ -26,7 +26,7 @@ Public on purpose: a reusable workflow in a private repository cannot be called 
 
 ## `deploy-screenshots.yml`
 
-Screenshots of a freshly deployed app in Slack #tests, desktop (1440) and mobile (390, touch), one message per
+Screenshots of a freshly deployed app in Slack #tests, desktop (1440), one message per
 build with repo, commit, commit subject and build link. Runs after the image build on main, waits until the new build
 is live (at most `wait-minutes`), records with Playwright and Chromium on the runner and uploads through a Slack bot.
 No screenshot service; the images also stay seven days as a run artifact. Never a required check.
@@ -37,7 +37,7 @@ the commit that triggered the build, and the message shows the version that is l
 the start page's bundle names and counts as live once they change; a build that renames nothing (only `.github/`
 changed, say) then waits the full time and reports "Deploy nicht erkannt".
 
-`viewports: desktop` records 1440 only (tools behind a login, cm-k8s-cluster's `tool-screenshots.yml`), and
+`viewports: both` adds the mobile view (390, touch) to the default desktop image, and
 `wait-minutes: 0` records the pages as they are, without waiting and without a warning (a manual run). A page that
 redirects (Outline and straightmail to their Keycloak login) names the host it ended on in the message.
 
