@@ -3,7 +3,7 @@
 # Called by the app repos after their image build on main (their own screenshots.yml, never trivy.yml, so a single
 # `gh workflow disable screenshots.yml` stops it without touching the CVE scan). Waits until the start page of every
 # page names new bundles (the image updater and ArgoCD roll the new version out a few minutes after the build), then
-# records each page at 1440 and at 390 with touch emulation in Chromium on this runner and uploads all images as ONE
+# records each page at 1440 (with `viewports: both` also at 390 with touch emulation) in Chromium on this runner and uploads all images as ONE
 # message to Slack #tests through the bot of the Slack app in slack/deploy-screenshots-app.yaml. No
 # screenshot service, no public image URL. A failed run is a red job and nothing else: no other job needs it.
 #
@@ -23,10 +23,10 @@ on:
         type: string
         default: ''
       viewports:
-        description: both (1440 and 390 with touch) or desktop (1440 only, for tools behind a login)
+        description: desktop (1440 only, the default) or both (1440 and 390 with touch)
         required: false
         type: string
-        default: both
+        default: desktop
       wait-minutes:
         description: Upper limit for the wait on the new build; 0 records the pages as they are, without a warning
         required: false
